@@ -42,7 +42,7 @@ case "$OBSERVAL_ROLE" in
     fi
     $RUN_AS /app/entrypoint.sh
     if [ "${USAGE_PING_DEFAULT:-off}" = off ]; then
-      # Observal 1.15.1 reports aggregate usage to usage.observal.io every six hours unless Admin >
+      # Observal 1.15.1 and later report aggregate usage every six hours unless Admin >
       # Settings > Usage Reporting is off, and its migration 045 erases a stored choice. Store "off"
       # only when no choice is stored, so a deployment opts in from that panel and keeps it.
       $RUN_AS "$PY" - <<'PYEOF'
