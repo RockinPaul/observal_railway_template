@@ -3,7 +3,7 @@
 ## 2026-12-02 — Observal 1.17.1
 
 - `web`, `api` and `worker` run Observal 1.17.1 (were 1.15.1). **The images moved registry namespace:** upstream moved its repository to `AgenticResourceRegistry/AgenticResourceRegistry` and since 1.16.0 publishes `ghcr.io/agenticresourceregistry/observal-api` and `observal-web`. The old `ghcr.io/observal/*` names stop at 1.15.1, which is why 1.16.0 looked like a release without images. Links to upstream's docs and installer now use the new repository; the old URLs redirect.
-- Ten Alembic migrations, `046_insight_llm_model_used_text` to `055_discovery_optimization`, run on the `api`'s first start, through upstream's reworked init script (`services.schema_bootstrap`). The template's own start-up steps (privilege drop, usage-reporting default, worker schema wait) work unchanged against it.
+- Ten Alembic migrations, `046_insight_llm_model_used_text` to `055_discovery_optimization`, run on the `api`'s first start, through upstream's reworked init script (`services.schema_bootstrap`). The template's own start-up steps (privilege drop, usage-reporting default, worker schema wait) work unchanged against it. `049_component_privacy` deletes older component insight analysis, because it could quote other users' prompts; new reports are generated as before.
 - Usage reporting stays off: the template keeps storing "off" when no choice is stored, as since 1.15.1.
 - `GIT_CLONE_TOKEN` is now sent only to hosts listed in the new `GIT_CLONE_TOKEN_HOSTS` (comma-separated HTTPS host names). The template sets neither.
 - Upstream's own nginx config gained a 6 GiB upload route for the Admin Data Migration import. This template still does not support that screen (it needs a volume shared by `api` and `worker`), so `web` keeps its 10 MB body limit.
@@ -15,6 +15,8 @@
 2. Redeploy `web`, `api` and `worker` from this repository's `main`. `api` applies migrations 046 to 055 on its first start; `worker` waits for them.
 3. If you set `GIT_CLONE_TOKEN` on `api` for private repositories, also set `GIT_CLONE_TOKEN_HOSTS` (for example `github.com`), or clones stop authenticating.
 4. Upgrade the `observal` CLI on developer machines if it reports a version mismatch.
+
+Rehearsed on Railway on 2026-12-02: a one-click deploy of the 1.15.1 template, an admin user created through the API, then `web`, `api` and `worker` moved to this release on the same volumes. The `api` ran migrations 045 → 055 and passed `/readyz`, `web` passed `/`, the worker started; the seeded super admin and the new admin both logged in (a wrong password got 401, no token 401), `/api/v1/config/version` reported 1.17.1 for server and frontend, `/.well-known/ard.json` still answered through `web`, and usage reporting was still stored as off.
 
 ## 2026-10-16 — Observal 1.15.1
 
